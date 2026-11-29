@@ -97,6 +97,10 @@ unset file
 # Ctrl-G: fuzzy directory navigation
 bind '"\C-g": "\ec"'
 
+# Added by OrbStack: command-line tools and integration
+# This won't be added again if you remove it.
+source ~/.orbstack/shell/init.bash 2>/dev/null || :
+
 # Functions
 # ---------
 
@@ -120,7 +124,3 @@ calc() {
 # Disable Ctrl-W's terminal handling (configured in inputrc)
 stty werase undef
 
-
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-source ~/.orbstack/shell/init.bash 2>/dev/null || :
