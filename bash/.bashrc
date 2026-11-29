@@ -121,6 +121,31 @@ calc() {
     printf '\n'
 }
 
+# rclone stats
+rclone-status() {
+    while true; do
+        clear
+        printf 'RCLONE STATUS — %s\n\n' "$(date +%H:%M:%S)"
+
+        rclone rc core/stats | jq -r '
+            "Transferred: \(.bytes / 1048576 | floor) MB",
+            "Speed:       \(.speed / 1048576 * 100 | round / 100) MB/s",
+            "Completed:   \(.transfers)",
+            "Errors:      \(.errors)"
+        '
+
+        echo
+
+        rclone rc vfs/stats | jq -r '
+            "Cache size:  \(.diskCache.bytesUsed / 1073741824 * 100 | round / 100) GB",
+            "Uploading:   \(.diskCache.uploadsInProgress)",
+            "Queued:      \(.diskCache.uploadsQueued)"
+        '
+
+        sleep 2
+    done
+}
+
 # Disable Ctrl-W's terminal handling (configured in inputrc)
 stty werase undef
 
