@@ -121,6 +121,13 @@ calc() {
     printf '\n'
 }
 
+# send books to my old jailbroken kindle via ssh
+kindle-send() {
+    scp -O "$@" kindle:/mnt/us/documents/ &&
+        # this forces a refresh after the transfer
+        ssh kindle 'dbus-send --system /default com.lab126.powerd.resuming int32:1'
+}
+
 # rclone stats
 rclone-status() (
     local interval=0.25
