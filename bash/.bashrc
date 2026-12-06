@@ -122,29 +122,93 @@ calc() {
 }
 
 # rclone stats
-rclone-status() {
+rclone-status() (
+    local interval=0.25
+    local previous=-1 last_time=0 rate=0 frame=0 lines=0
+    local bytes completed errors cached uploading queued
+    local core vfs now status graph peak sample output
+    local -a history=() bars=(▁ ▂ ▃ ▄ ▅ ▆ ▇ █)
+    local -a spin=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
+
+    local R=$'\e[0m' B=$'\e[1m' D=$'\e[2m'
+    local G=$'\e[32m' Y=$'\e[33m' C=$'\e[36m' E=$'\e[31m'
+
+    human() {
+        awk -v n="$1" 'BEGIN {
+            split("B KB MB GB TB", u); i=1
+            while (n>=1024 && i<5) {n/=1024; i++}
+            printf "%.2f %s", n, u[i]
+        }'
+    }
+
+    trap 'exit 0' INT TERM
+    trap 'printf "\e[0m\e[?25h\n"' EXIT
+    printf '\e[?25l'
+
     while true; do
-        clear
-        printf 'RCLONE STATUS — %s\n\n' "$(date +%H:%M:%S)"
+        core=$(rclone rc core/stats 2>/dev/null) || exit 1
+        vfs=$(rclone rc vfs/stats 2>/dev/null) || exit 1
 
-        rclone rc core/stats | jq -r '
-            "Transferred: \(.bytes / 1048576 | floor) MB",
-            "Speed:       \(.speed / 1048576 * 100 | round / 100) MB/s",
-            "Completed:   \(.transfers)",
-            "Errors:      \(.errors)"
-        '
+        read -r bytes completed errors < <(
+            jq -r '[.bytes,.transfers,.errors]|@tsv' <<< "$core"
+        )
+        read -r cached uploading queued < <(
+            jq -r '.diskCache|[.bytesUsed,.uploadsInProgress,.uploadsQueued]|@tsv' <<< "$vfs"
+        )
 
-        echo
+        now=${EPOCHREALTIME/./}
+        rate=0
+        if (( previous>=0 && bytes>=previous && now>last_time )); then
+            rate=$(( (bytes-previous)*1000000/(now-last_time) ))
+        fi
+        previous=$bytes last_time=$now
 
-        rclone rc vfs/stats | jq -r '
-            "Cache size:  \(.diskCache.bytesUsed / 1073741824 * 100 | round / 100) GB",
-            "Uploading:   \(.diskCache.uploadsInProgress)",
-            "Queued:      \(.diskCache.uploadsQueued)"
-        '
+        history+=("$rate")
+        (( ${#history[@]}>24 )) && history=("${history[@]:1}")
+        peak=1 graph=""
+        for sample in "${history[@]}"; do
+            (( sample>peak )) && peak=$sample
+        done
+        for sample in "${history[@]}"; do
+            graph+=${bars[$((sample*7/peak))]}
+        done
 
-        sleep 2
+        if (( errors )); then
+            status="${E}● ERRORS"
+        elif (( uploading )); then
+            status="${C}${spin[$((frame++%10))]} UPLOADING"
+        elif (( queued )); then
+            status="${Y}◷ WAITING"
+        else
+            status="${G}● IDLE"
+        fi
+
+        output=$(cat <<EOF
+${D}╭─${R} ${B}RCLONE STATUS${R} ${D}────── $(date +%H:%M:%S)${R}
+${D}│${R}
+${D}│${R}  ${B}${status}${R}
+${D}│${R}
+${D}│${R}  Transferred    $(human "$bytes")
+${D}│${R}  Speed          ${C}$(human "$rate")/s${R}
+${D}│${R}  Throughput     ${C}${graph}${R}
+${D}│${R}  Completed      $completed files
+${D}│${R}  Errors         $errors
+${D}│${R}
+${D}│${R}  ${B}VFS CACHE${R}
+${D}│${R}  Cached         $(human "$cached")
+${D}│${R}  Uploading      $uploading
+${D}│${R}  Queued         $queued
+${D}│${R}
+${D}╰─ Ctrl-C to exit${R}
+EOF
+        )
+
+        (( lines )) && printf '\e[%dA\e[J' "$lines"
+        printf '%s\n' "$output"
+        lines=16
+        sleep "$interval"
     done
-}
+)
 
 # Disable Ctrl-W's terminal handling (configured in inputrc)
 stty werase undef
