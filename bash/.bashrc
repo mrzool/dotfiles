@@ -130,4 +130,3 @@ kindle-send() {
 
 # Disable Ctrl-W's terminal handling (configured in inputrc)
 stty werase undef
-
