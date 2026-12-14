@@ -112,3 +112,18 @@ kindle-send() {
         # this forces a refresh after the transfer
         ssh kindle 'dbus-send --system /default com.lab126.powerd.resuming int32:1'
 }
+
+# rec: record this terminal session to ~/terminal-logs
+# Usage: rec            -> 20261214-093012.log
+#        rec vpn-debug  -> 20261214-093012-vpn-debug.log
+rec() {
+  if [ -n "$REC_LOG" ]; then
+    echo "Already recording to $REC_LOG"
+    return 1
+  fi
+  local dir="$HOME/terminal-logs"
+  mkdir -p "$dir"
+  local file="$dir/$(date +%Y%m%d-%H%M%S)${1:+-$1}.log"
+  echo "Recording to $file (type 'exit' to stop)"
+  REC_LOG="$file" script -F "$file"
+}
