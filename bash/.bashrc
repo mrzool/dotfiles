@@ -38,14 +38,16 @@ elif [[ "$OSTYPE" == linux-gnu* ]]; then
     [[ -r "$HOME/.bashrc.linux-gnu" ]] && source "$HOME/.bashrc.linux-gnu"
 fi
 
-# Shell options
-# -------------
+# Shell/terminal options
+# ----------------------
 
 shopt -s autocd      # Implicit cd
 shopt -s cdspell     # Correct minor directory spelling errors
 shopt -s dirspell    # Correct spelling errors during completion
 shopt -s globstar    # Recursive globbing
 
+# Disable Ctrl-W's terminal handling (configured in inputrc)
+stty werase undef
 
 # History
 # -------
@@ -127,6 +129,3 @@ kindle-send() {
         # this forces a refresh after the transfer
         ssh kindle 'dbus-send --system /default com.lab126.powerd.resuming int32:1'
 }
-
-# Disable Ctrl-W's terminal handling (configured in inputrc)
-stty werase undef
