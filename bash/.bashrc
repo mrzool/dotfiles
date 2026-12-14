@@ -106,23 +106,6 @@ source ~/.orbstack/shell/init.bash 2>/dev/null || :
 # Functions
 # ---------
 
-# Simple calculator
-calc() {
-    local result=""
-    result="$(printf "scale=10;$*\n" | bc --mathlib | tr -d '\\\n')"
-
-    if [[ "$result" == *.* ]]; then
-        printf '%s' "$result" |
-            sed -e 's/^\./0./' \
-                -e 's/^-\./-0./' \
-                -e 's/0*$//;s/\.$//'
-    else
-        printf '%s' "$result"
-    fi
-
-    printf '\n'
-}
-
 # send books to my old jailbroken kindle via ssh
 kindle-send() {
     scp -O "$@" kindle:/mnt/us/documents/ &&
