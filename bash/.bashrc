@@ -74,8 +74,10 @@ HISTSIZE=500000
 HISTFILESIZE=100000
 HISTTIMEFORMAT='%F %T '
 
-# Write history after each command
-PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND ;} history -a"
+# Append new history entries after each command, avoiding duplicate hooks
+if [[ ";$PROMPT_COMMAND;" != *"history -a;"* ]]; then
+    PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND; }history -a"
+fi
 
 
 # Prompt
@@ -83,8 +85,11 @@ PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND ;} history -a"
 
 export GITAWAREPROMPT="$HOME/bin/git-aware-prompt"
 
+# Initialize the Git prompt only once to avoid duplicate hooks
 if [[ -r "$GITAWAREPROMPT/main.sh" ]]; then
-    source "$GITAWAREPROMPT/main.sh"
+    if [[ ";$PROMPT_COMMAND;" != *"find_git_branch; find_git_dirty;"* ]]; then
+        source "$GITAWAREPROMPT/main.sh"
+    fi
     export PS1="\[\033[33;1m\]\W\[\033[m\]\[$txtcyn\]\$git_branch\[$txtred\]\$git_dirty\[$txtrst\]$ "
 fi
 
@@ -152,7 +157,7 @@ fixsize() {
   [ -n "$cols" ] && stty rows "$rows" cols "$cols"
 }
 
-# Inside a rec session, update the size before every prompt
-if [[ -n "$REC_LOG" ]]; then
-  PROMPT_COMMAND="fixsize; $PROMPT_COMMAND"
+# Synchronize terminal dimensions in rec sessions without duplicating the hook
+if [[ -n "$REC_LOG" && ";$PROMPT_COMMAND;" != *"fixsize;"* ]]; then
+    PROMPT_COMMAND="fixsize; $PROMPT_COMMAND"
 fi
