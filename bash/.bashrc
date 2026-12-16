@@ -47,15 +47,6 @@ export LANGUAGE=en_US.UTF-8
 export CLICOLOR=1
 export LSCOLORS=ExFxBxDxCxegedabagacad
 
-# Additional tools
-# ----------------
-
-pathadd "$HOME/Library/Python/3.7/bin"
-pathadd /Applications/calibre.app/Contents/MacOS/
-pathadd /Applications/Espanso.app/Contents/MacOS
-
-source ~/perl5/perlbrew/etc/bashrc
-
 # Archey
 [[ -z "$REC_LOG" ]] && archey -l retro
 
@@ -119,12 +110,13 @@ unset file
 # Ctrl-G: fuzzy directory navigation
 bind '"\C-g": "\ec"'
 
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-source ~/.orbstack/shell/init.bash 2>/dev/null || :
-
 # Functions
 # ---------
+
+# Get last command (https://unix.stackexchange.com/a/38075/63527)
+getlast() {
+    fc -ln "$1" "$1" | sed '1s/^[[:space:]]*//'
+}
 
 # Copy a file to the macOS clipboard
 fcopy() {
