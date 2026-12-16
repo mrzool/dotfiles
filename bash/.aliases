@@ -39,13 +39,3 @@ alias addup="paste -sd+ - | bc"
 # Enable/disable Maccy
 alias maccy-disable="defaults write org.p0deje.Maccy ignoreEvents true"
 alias maccy-enable="defaults write org.p0deje.Maccy ignoreEvents false"
-
-# Newsbeuter
-alias reads="newsbeuter -C ~/dotfiles/newsbeuter/.newsbeuter/config-or"
-alias news="newsbeuter -u ~/Dropbox/feeds/urls-news"
-alias jobz="newsbeuter -u ~/Dropbox/feeds/urls-jobs"
-
-# Linux things
-# alias backport='sudo apt-get -t wheezy-backports install'
-# alias installed='dpkg --get-selections'
-# alias copy='xclip -sel clip'
