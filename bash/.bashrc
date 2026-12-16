@@ -29,14 +29,35 @@ case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bi
 # Rust
 [[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
 
-# Platform-specific configuration
-# -------------------------------
+# Homebrew
+# --------
 
-if [[ "$OSTYPE" == darwin* ]]; then
-    [[ -r "$HOME/.bashrc.macos" ]] && source "$HOME/.bashrc.macos"
-elif [[ "$OSTYPE" == linux-gnu* ]]; then
-    [[ -r "$HOME/.bashrc.linux-gnu" ]] && source "$HOME/.bashrc.linux-gnu"
-fi
+export HOMEBREW_NO_AUTO_UPDATE=1
+export HOMEBREW_NO_ANALYTICS=1
+
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# Locales and colors
+# ------------------
+
+export LC_ALL=en_US.UTF-8
+export LANG=en_US.UTF-8
+export LANGUAGE=en_US.UTF-8
+
+export CLICOLOR=1
+export LSCOLORS=ExFxBxDxCxegedabagacad
+
+# Additional tools
+# ----------------
+
+pathadd "$HOME/Library/Python/3.7/bin"
+pathadd /Applications/calibre.app/Contents/MacOS/
+pathadd /Applications/Espanso.app/Contents/MacOS
+
+source ~/perl5/perlbrew/etc/bashrc
+
+# Archey
+[[ -z "$REC_LOG" ]] && archey -l retro
 
 # Shell/terminal options
 # ----------------------
@@ -104,6 +125,11 @@ source ~/.orbstack/shell/init.bash 2>/dev/null || :
 
 # Functions
 # ---------
+
+# Copy a file to the macOS clipboard
+fcopy() {
+    osascript -e "set the clipboard to (POSIX file \"$(realpath "$1")\")"
+}
 
 # send books to my old jailbroken kindle via ssh
 kindle-send() {
