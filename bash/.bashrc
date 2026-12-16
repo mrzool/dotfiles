@@ -127,3 +127,15 @@ rec() {
   echo "Recording to $file (type 'exit' to stop)"
   REC_LOG="$file" script -F "$file"
 }
+
+# fixsize: update the terminal size inside a `rec` session after resizing
+fixsize() {
+  local _ rows cols
+  IFS='[;' read -rs -d R -t 1 -p $'\e7\e[999;999H\e[6n\e8' _ rows cols </dev/tty
+  [ -n "$cols" ] && stty rows "$rows" cols "$cols"
+}
+
+# Inside a rec session, update the size before every prompt
+if [[ -n "$REC_LOG" ]]; then
+  PROMPT_COMMAND="fixsize; $PROMPT_COMMAND"
+fi
