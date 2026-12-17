@@ -1,63 +1,63 @@
 [user]
-	email = zool.bib@gmail.com
-	name = Mattia Tezzele
-	signingkey = 31A8BEA1F509E575
+    email = zool.bib@gmail.com
+    name = Mattia Tezzele
+    signingkey = 31A8BEA1F509E575
 [credential]
-	helper = cache
+    helper = cache
 [color]
-	ui = true
+    ui = true
 [core]
-	excludesfile = ~/.cvsignore
-	editor = vim
-	pager = delta
+    excludesfile = ~/.cvsignore
+    editor = vim
+    pager = delta
 [interactive]
     diffFilter = delta --color-only
 [delta]
     navigate = true
 [push]
-	default = simple
-	followTags = true
+    default = simple
+    followTags = true
 [merge]
-	tool = vimdiff
-  conflictstyle = diff3
+    tool = vimdiff
+    conflictstyle = diff3
 [pager]
-       diff = diff-so-fancy | less --tabs=1,5 -RFX
-       show = diff-so-fancy | less --tabs=1,5 -RFX
+    diff = diff-so-fancy | less --tabs=1,5 -RFX
+    show = diff-so-fancy | less --tabs=1,5 -RFX
 [alias]
-	st  = status
-  a   = add
-  cm  = commit -v
-  acm = commit -av
-  ps  = push
-  pl  = pull
-  co  = checkout
-	br  = branch
-	unstage = reset HEAD --
-	last = log -1 HEAD
-	lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr)%C(bold blue)<%an>%Creset' --abbrev-commit
-	alias = ! git config --get-regexp ^alias\\. | sed -e s/^alias\\.// -e s/\\ /\\ =\\ /
-  compare = "!f() { git log --oneline $1..$2;  }; f"
+    st  = status
+    a   = add
+    cm  = commit -v
+    acm = commit -av
+    ps  = push
+    pl  = pull
+    co  = checkout
+    br  = branch
+    unstage = reset HEAD --
+    last = log -1 HEAD
+    lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr)%C(bold blue)<%an>%Creset' --abbrev-commit
+    alias = ! git config --get-regexp ^alias\\. | sed -e s/^alias\\.// -e s/\\ /\\ =\\ /
+    compare = "!f() { git log --oneline $1..$2;  }; f"
 [status]
-	submodulesummary = true
+    submodulesummary = true
 [github]
-	user = mrzool
+    user = mrzool
 [ghi]
-	token = !security find-internet-password -a mrzool -s github.com -l 'ghi token' -w
+    token = !security find-internet-password -a mrzool -s github.com -l 'ghi token' -w
 ; [color "diff-highlight"]
-; 	oldNormal = red bold
-; 	oldHighlight = red bold 52
-; 	newNormal = green bold
-; 	newHighlight = green bold 22
+;   oldNormal = red bold
+;   oldHighlight = red bold 52
+;   newNormal = green bold
+;   newHighlight = green bold 22
 ; [color "diff"]
-; 	meta = yellow
-; 	frag = magenta bold
-; 	commit = yellow bold
-; 	old = red bold
-; 	new = green bold
-; 	whitespace = red reverse
+;   meta = yellow
+;   frag = magenta bold
+;   commit = yellow bold
+;   old = red bold
+;   new = green bold
+;   whitespace = red reverse
 [diff]
     colorMoved = default
 [diff-so-fancy]
-	first-run = false
+    first-run = false
 [init]
-	defaultBranch = main
+    defaultBranch = main
