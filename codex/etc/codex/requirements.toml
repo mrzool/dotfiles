@@ -1,0 +1,50 @@
+# Administrator-enforced security policy for ChatGPT and Codex.
+# Installed at /etc/codex/requirements.toml.
+#
+# Unlike ~/.codex/config.toml, this file enforces restrictions
+# rather than merely defining user-level defaults.
+#
+# Use a default-deny filesystem policy so that sandboxed commands
+# can only read explicitly authorized directories.
+
+default_permissions = "restricted-local"
+
+# Prevent approval-based sandbox escalation.
+allowed_approval_policies = ["never"]
+
+# Prevent switching to a more permissive profile.
+[allowed_permission_profiles]
+restricted-local = true
+
+[permissions.restricted-local.filesystem]
+
+# Deny all filesystem access by default.
+":root" = "deny"
+
+# Allow essential system and runtime files.
+":minimal" = "read"
+
+# Allow read-only access to explicitly shared folders.
+":workspace_roots" = "read"
+"~/terminal-logs" = "read"
+
+# Allow the Homebrew Bash executable and its dependencies.
+"/opt/homebrew/bin/bash" = "read"
+"/opt/homebrew/Cellar/bash" = "read"
+"/opt/homebrew/Cellar/readline" = "read"
+"/opt/homebrew/Cellar/ncurses" = "read"
+"/opt/homebrew/Cellar/gettext" = "read"
+"/opt/homebrew/opt/bash" = "read"
+"/opt/homebrew/opt/readline" = "read"
+"/opt/homebrew/opt/ncurses" = "read"
+"/opt/homebrew/opt/gettext" = "read"
+
+# macOS Seatbelt also requires access to the directories
+# containing Homebrew's executable and package symlinks.
+# Without these, Bash or its dynamic linker fails to start.
+"/opt/homebrew/bin" = "read"
+"/opt/homebrew/opt" = "read"
+
+# Disable network access for sandboxed commands.
+[permissions.restricted-local.network]
+enabled = false
