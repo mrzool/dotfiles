@@ -11,3 +11,4 @@ mutt/.mutt/*
 ssh/.ssh/*
 !ssh/.ssh/config
 _legacy/espanso/Library/Preferences/espanso/match/packages
+.DS_Store
