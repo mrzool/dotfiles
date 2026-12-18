@@ -138,12 +138,29 @@ kindle-send() {
 # rec: record this terminal session to ~/terminal-logs
 # Usage: rec            -> 20261214-093012.log
 #        rec vpn-debug  -> 20261214-093012-vpn-debug.log
+#        rec status     -> is this tab recording? lists all active recordings
 rec() {
+  local dir="$HOME/terminal-logs"
+
+  if [ "$1" = "status" ]; then
+    if [ -n "$REC_LOG" ]; then
+      echo "This tab: recording to $REC_LOG"
+    else
+      echo "This tab: not recording"
+    fi
+    local active
+    active=$(ps -axo command= | grep "[s]cript -F $dir/" | awk '{print "  " $NF}')
+    if [ -n "$active" ]; then
+      echo "All active recordings:"
+      echo "$active"
+    fi
+    return 0
+  fi
+
   if [ -n "$REC_LOG" ]; then
     echo "Already recording to $REC_LOG"
     return 1
   fi
-  local dir="$HOME/terminal-logs"
   mkdir -p "$dir"
   local file="$dir/$(date +%Y%m%d-%H%M%S)${1:+-$1}.log"
   echo "Recording to $file (type 'exit' to stop)"
@@ -157,7 +174,17 @@ fixsize() {
   [ -n "$cols" ] && stty rows "$rows" cols "$cols"
 }
 
-# Synchronize terminal dimensions in rec sessions without duplicating the hook
-if [[ -n "$REC_LOG" && ";$PROMPT_COMMAND;" != *"fixsize;"* ]]; then
+# Inside a rec session only
+if [[ -n "$REC_LOG" ]]; then
+  # Synchronize terminal dimensions without duplicating the hook
+  if [[ ";$PROMPT_COMMAND;" != *"fixsize;"* ]]; then
     PROMPT_COMMAND="fixsize; $PROMPT_COMMAND"
+  fi
+
+  # Recording indicator: a red ● at the start of the prompt, so it's obvious
+  # this tab is being logged to ~/terminal-logs (and readable by an AI).
+  # \[ \] mark the color codes as invisible, so bash measures the prompt correctly.
+  if [[ "$PS1" != *"●"* ]]; then
+    PS1="\[\e[31m\]●\[\e[m\] $PS1"
+  fi
 fi
