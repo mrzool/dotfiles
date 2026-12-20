@@ -16,9 +16,6 @@ alias la='ls -a'
 alias ct='column -t'
 alias info='info --vi-keys'
 
-alias mount='diskutil mount'
-alias umount='diskutil unmount'
-
 # Get internal and external IP address
 alias ipi='ipconfig getifaddr en0'
 alias ipe='curl ipinfo.io/ip'
